@@ -1,0 +1,9 @@
+* text=auto
+*.html text eol=lf
+*.txt text eol=lf
+*.md text eol=lf
+*.py text eol=lf
+*.ai binary
+*.png binary
+*.woff2 binary
+Shopware/Header.txt whitespace=-blank-at-eof

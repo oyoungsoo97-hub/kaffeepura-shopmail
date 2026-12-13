@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kaffee PURA · Shopware-Mail</title>
+%%FACES%%
+<style>
+:root{--ink:#3A2013;--muted:#67554B;--paper:#FFFCF8;--line:#DED5CE;--accent:#836F62}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);font:14px/1.5 'Noto Sans',sans-serif;background:#F2F0EE}button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}h1,h2,p{margin:0}h1{font:38px/1.1 Alegreya,serif}h2{font:23px/1.2 Alegreya,serif;margin:20px 0 8px}main{max-width:1090px;display:grid;grid-template-columns:336px minmax(0,1fr);margin:auto;min-height:100vh;background:var(--paper)}aside{padding:32px 28px;border-right:1px solid var(--line)}.eyebrow{font-size:11px;font-weight:bold;letter-spacing:1.75px;text-transform:uppercase;margin-bottom:12px;color:#73503D}p,.muted{color:var(--muted);font-size:13px}p{margin-top:8px}section{margin-top:21px;padding-top:16px;border-top:1px solid var(--line)}section h2{margin-top:0}button{background:white;border:1px solid #CCBBB0;padding:8px 11px;border-radius:6px;min-height:40px}button:hover{border-color:var(--ink)}button[aria-pressed=true]{background:var(--ink);color:#FFFCF8;border-color:var(--ink)}button:focus-visible,input:focus-visible{outline:3px solid #8A5635;outline-offset:2px}.pair{display:flex;gap:6px}.pair button{flex:1}.check{margin:10px 0;display:flex;align-items:center;gap:5px;font-size:13px}input[type=checkbox]{accent-color:var(--ink);width:16px;height:16px}.input{display:block;width:100%;margin:7px 0;padding:7px;border-radius:5px;border:1px solid #937D70;background:white;font-size:13px}.workspace{background:#F2F0EE;padding:28px 20px;min-width:0}.bar{display:flex;gap:12px;align-items:center;justify-content:space-between;margin:0 auto 10px;max-width:600px}.bar button{font-size:13px;min-height:35px;padding:5px 12px}.bar p{margin:0}.mail{width:100%;margin:auto;max-width:600px}iframe{display:block;width:100%;border:0;height:730px}.caption{font-size:12px;text-align:center;max-width:550px;margin:6px auto 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.grid button{font-size:13px;text-align:left;padding:8px 10px}.grid button:after{content:'↓';float:right}.grid button:disabled{opacity:.55;cursor:default}#status{font-size:12px;line-height:1.5;color:#6B4D3D;margin:9px 0}summary{cursor:pointer}details{font-size:13px;margin:13px 0 0}.caption strong{font-weight:600}small{font-size:12px}#msg{font-size:12px;color:var(--ink);margin-top:9px}a{color:var(--ink)}
+@media(max-width:820px){main{display:flex;flex-direction:column}.workspace{padding:20px 8px;order:1}aside{padding:20px;border:0;order:2}.bar{padding:0 6px}.bar .muted{font-size:11px}.bar button{font-size:12px;padding:5px 8px}h1{font-size:30px}}
+</style>
+</head>
+<body>
+<main><aside>
+<div class="eyebrow">Kaffee PURA &nbsp; / &nbsp; Shopware</div>
+<h1>Kopf- und Fußzeile</h1>
+<p>Eine gemeinsame Vorlage für alle Nachrichten von Kaffee PURA.</p>
+<h2>Beispielnachricht</h2>
+<div class="pair"><button id="plain" aria-pressed="true">Anfrage</button><button id="order" aria-pressed="false">Zahlung</button></div>
+<p>Nur der Beispieltext wechselt. Kopf- und Fußzeile bleiben gleich.</p>
+<section><h2>Anzeige testen</h2>
+<label class="check"><input id="imgs" type="checkbox" checked> Bilder anzeigen</label>
+<label class="check"><input id="fonts" type="checkbox" checked> Noto Sans und Alegreya anzeigen</label>
+<p>Die Vorschau enthält beide Schriften lokal. Empfänger sehen je nach Mail-App und Gerät eine Ersatzschrift.</p>
+</section>
+<section><h2>Shopware-Dateien</h2>
+<p>Die vier Felder unter „Header und Footer“ gemeinsam übernehmen. Der vorhandene Mailtext bleibt dazwischen.</p>
+<details id="more"><summary>Eigene Webfonts einbinden</summary>
+<label class="check"><input type="checkbox" id="web"> WOFF2-Dateien vom Shop laden</label>
+<p>Beide Dateien aus „Webfonts“ im selben öffentlichen Verzeichnis ablegen. Die Adresse dieses Ordners eingeben.</p>
+<input class="input" id="fontUrl" type="url" aria-label="Ordner der Schriften" autocomplete="off" placeholder="https://…/fonts/">
+</details>
+<div id="status" role="status"></div>
+<div class="grid"><button id="h">Header.html</button><button id="f">Footer.html</button><button id="ht">Header.txt</button><button id="ft">Footer.txt</button></div>
+<p id="msg"></p>
+</section>
+</aside>
+<div class="workspace">
+<div class="bar"><span class="muted" id="wide">Vorschau · 600 px</span><div class="pair"><button id="desk" aria-pressed="true">Desktop</button><button id="phone" aria-pressed="false">Mobil</button></div></div>
+<div class="mail"><iframe title="Beispiel einer Shop-Mail" id="preview" sandbox="allow-same-origin" scrolling="no"></iframe></div>
+<p class="caption"><strong>Vorschau mit Beispieldaten.</strong> Im Shop steht hier der jeweilige Nachrichtentext. Die vier Dateien enthalten nur den gemeinsamen Rahmen.</p>
+</div></main>
+<script>
+const parts=%%PAYLOAD%%;
+const el=k=>document.getElementById(k),frame=el('preview');
+let order=false,small=false;
+const choice=(a,b,on)=>{el(a).setAttribute('aria-pressed',String(!on));el(b).setAttribute('aria-pressed',String(on))};
+function safeUrl(val,dir=false){
+ try{let u=new URL(val);if(u.protocol!=='https:'||u.username||u.password||/[<>"'(){}\\]/.test(val)||(dir&&(u.search||u.hash)))return '';return u.href.replace(/\/$/,'')}catch{return ''}
+}
+function header(){
+ let s=parts.header;
+ const fonts=safeUrl(el('fontUrl').value.trim(),true);
+ if(el('web').checked){if(!fonts)return '';s=s.replace('</head>',()=>parts.faceCss.replaceAll('PURA_CSS_HERE',()=>fonts)+'</head>')}
+ return s;
+}
+function status(){
+ let h=header();el('h').disabled=!h;
+ el('status').textContent=h?'HTML gesamt '+(new TextEncoder().encode(h+parts.footer).length/1000).toFixed(2).replace('.',',')+' kB · zzgl. Logo':'Für den Export fehlt der HTTPS-Ordner der Schriften.';
+}
+function size(){
+ const d=frame.contentDocument;if(!d||!d.body)return;
+ const t=d.querySelector('body>table');if(t)frame.style.height=Math.ceil(t.getBoundingClientRect().height+1)+'px';
+ el('wide').textContent='Vorschau · '+frame.clientWidth+' px';
+}
+frame.onload=()=>{size();frame.contentDocument.fonts.ready.then(size)};
+function render(){
+ choice('plain','order',order);choice('desk','phone',small);
+ frame.parentElement.style.maxWidth=small?'375px':'600px';
+ let content=parts.header+(order?parts.body:parts.general)+parts.footer;
+ content=content.replace(parts.logoUrl,parts.logoData);
+ if(el('fonts').checked)content=content.replace('</head>',()=>parts.inlineCss+'</head>');
+ else content=content.replace('</head>','<style>body *{font-family:sans-serif!important}h1,td[align=right],span:first-child{font-family:serif!important}</style></head>');
+ if(!el('imgs').checked)content=content.replace(/<img [^>]+>/,'Kaffee PURA');
+ frame.srcdoc=content.replace(/ href="[^"]*"/g,'');status();
+}
+function save(filename,s){
+ if(!s)return;
+ let a=document.createElement('a'),u=URL.createObjectURL(new Blob([s],{type:filename.endsWith('.html')?'text/html;charset=utf-8':'text/plain;charset=utf-8'}));
+ a.href=u;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(u),4000);el('msg').textContent=filename+' zum Speichern bereit.';
+}
+el('plain').onclick=()=>{order=false;render()};el('order').onclick=()=>{order=true;render()};
+el('desk').onclick=()=>{small=false;render()};el('phone').onclick=()=>{small=true;render()};
+for(let k of ['imgs','fonts'])el(k).onchange=render;
+for(let k of ['web','fontUrl'])el(k).oninput=status;
+el('h').onclick=()=>save('Header.html',header());el('f').onclick=()=>save('Footer.html',parts.footer);el('ht').onclick=()=>save('Header.txt',parts.hText);el('ft').onclick=()=>save('Footer.txt',parts.fText);
+window.addEventListener('resize',size);render();
+</script></body></html>
